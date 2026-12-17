@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOTION — 个人视觉与动态设计作品集</title>
+  <style>
+    :root {
+      --bg-white: #ffffff;
+      --bg-offwhite: #f5f5f5;
+      --bg-dark: #0a0a0a;
+      --text-main: #111111;
+      --text-muted: #737373;
+      --text-light: #a3a3a3;
+      --gray-block: #9e9e9e;
+      --gray-line: #a8a8a8;
+      --gray-soft: #d4d4d4;
+      --radius-lg: 20px;
+      --radius-sm: 10px;
+      --container-padding: clamp(20px, 4vw, 64px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-white);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding-left: var(--container-padding);
+      padding-right: var(--container-padding);
+    }
+
+    /* ================= 顶部导航（居中磨砂玻璃胶囊） ================= */
+    header {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2.2vw, 32px);
+      padding: 8px 10px 8px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 34px rgba(0, 0, 0, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      color: var(--text-main);
+      max-width: calc(100vw - 32px);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: inherit;
+      white-space: nowrap;
+    }
+
+    .logo-mark {
+      width: 20px;
+      height: 20px;
+      background: var(--text-main);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.8vw, 24px);
+      list-style: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-main);
+      text-decoration: none;
+      opacity: 0.72;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { opacity: 1; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .nav-actions a {
+      color: var(--text-main);
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-actions a:hover { opacity: 1; }
+
+    .btn-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #111111 !important;
+      color: #ffffff !important;
+      font-weight: 500;
+      opacity: 1 !important;
+      transition: transform 0.2s ease, background 0.2s ease !important;
+    }
+
+    .btn-pill:hover {
+      transform: translateY(-1px);
+      background: #2b2b2b !important;
+    }
+
+    /* ================= 第一屏 Hero 缩放互动 ================= */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      padding-top: 140px;
+      padding-bottom: 60px;
+      background: var(--bg-white);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floating-card {
+      position: absolute;
+      background: var(--gray-block);
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      will-change: transform, filter;
+      transition: filter 0.3s ease, background 0.3s ease;
+      overflow: hidden;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .floating-card::after {
+      content: attr(data-label);
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 600;
+    }
+
+    .floating-card.blur { filter: blur(3px); opacity: 0.65; }
+    .floating-card.dark { background: #262626; }
+    .floating-card.light { background: #c9c9c9; }
+
+    /* 放大后的背景层：位于文字下方 */
+    .hero-expanded-bg {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      will-change: left, top, width, height, transform, border-radius, opacity;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero.is-expanded .floating-card {
+      pointer-events: none;
+    }
+
+    .hero-titles {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .hero-title-left,
+    .hero-title-right {
+      font-size: clamp(44px, 7.2vw, 108px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: var(--text-main);
+      transition: color 0.5s ease;
+    }
+
+    .hero-title-right {
+      text-align: right;
+      margin-top: 36px;
+    }
+
+    .hero-title-right span { display: block; }
+
+    .hero-footer-text {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+      align-items: end;
+      margin-top: 120px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-main);
+      transition: color 0.5s ease;
+    }
+
+    .hero-footer-text p {
+      transition: color 0.5s ease;
+    }
+
+    .hero-desc-1 { grid-column: 3 / 5; font-weight: 500; }
+    .hero-desc-2 { grid-column: 5 / 8; color: var(--text-muted); }
+    .hero-desc-3 { grid-column: 9 / 11; color: var(--text-muted); text-align: right; }
+
+    .hero.is-expanded-dark .hero-title-left,
+    .hero.is-expanded-dark .hero-title-right,
+    .hero.is-expanded-dark .hero-footer-text {
+      color: #ffffff;
+    }
+
+    .hero.is-expanded-dark .hero-desc-1 { color: #ffffff; }
+    .hero.is-expanded-dark .hero-desc-2,
+    .hero.is-expanded-dark .hero-desc-3 { color: rgba(255, 255, 255, 0.72); }
+
+    /* ================= 通用双栏文本占位模块 ================= */
+    .text-section {
+      padding: 100px 0;
+      background: var(--bg-white);
+    }
+
+    .text-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .section-tag-box {
+      grid-column: 1 / 4;
+      width: 160px;
+      height: 56px;
+      background: var(--gray-block);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+
+    .text-bars-wrap { grid-column: 7 / 13; }
+
+    .bar-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .bar-line {
+      height: 12px;
+      background: var(--gray-line);
+      border-radius: 2px;
+      width: 100%;
+    }
+
+    .bar-line.w-90 { width: 90%; }
+    .bar-line.w-95 { width: 95%; }
+    .bar-line.w-80 { width: 80%; }
+
+    .action-squares { display: flex; gap: 28px; }
+
+    .action-square {
+      width: 96px;
+      height: 96px;
+      background: var(--gray-block);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .action-square:hover {
+      transform: translateY(-4px);
+      background: #171717;
+    }
+
+    .action-square span {
+      font-size: 10px;
+      opacity: 0.75;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    /* ================= 第三屏：3x3 作品网格 ================= */
+    .works-grid-section {
+      padding: 40px 0 140px;
+      background: var(--bg-white);
+      overflow: hidden;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(16px, 2.5vw, 32px);
+    }
+
+    .work-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--gray-block);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: zoom-in;
+      display: flex;
+      align-items: flex-end;
+      padding: 24px;
+
+      opacity: 0;
+      translate: 0 110px;
+      scale: 0.92;
+      will-change: translate, scale, opacity;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .work-card:hover {
+      background: #8a8a8a;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+    }
+
+    .work-card::before {
+      content: "点击查看大图 ↗";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.24);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .work-card:hover::before { opacity: 1; }
+
+    .work-card-meta {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.92;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .work-card:hover .work-card-meta { transform: translateY(-2px); }
+
+    .work-card-num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* ================= 第四屏：圆形形态 + 指针滑到文字后正常角度并排展示 ================= */
+    .interactive-showcase {
+      background: var(--bg-offwhite);
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+      min-height: 760px;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      align-items: center;
+      gap: clamp(24px, 4vw, 64px);
+    }
+
+    .mode-left {
+      position: relative;
+      z-index: 3;
+    }
+
+    .mode-subtitle {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .mode-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mode-item {
+      font-size: clamp(34px, 4.6vw, 68px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: #b5b5b5;
+      cursor: pointer;
+      transition: color 0.3s ease, transform 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    .mode-item:hover,
+    .mode-item.active {
+      color: var(--text-main);
+      font-weight: 600;
+      transform: translateX(6px);
+    }
+
+    .mode-item .arrow {
+      display: inline-block;
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      font-weight: 400;
+    }
+
+    .mode-item:hover .arrow,
+    .mode-item.active .arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .right-stage {
+      position: relative;
+      width: 100%;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .circle-view {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+      z-index: 1;
+    }
+
+    .interactive-showcase.parallel-active .circle-view {
+      opacity: 0;
+      transform: scale(0.9) rotate(-8deg);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .ring-rotor {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+
+    .ring-card {
+      position: absolute;
+      width: 14%;
+      aspect-ratio: 3 / 4;
+      background: var(--gray-block);
+      border-radius: 4px;
+      left: 50%;
+      top: 50%;
+      margin-left: -7%;
+      margin-top: -9.3%;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+      transition: background 0.3s ease;
+      overflow: hidden;
+    }
+
+    .ring-card.dark { background: #222; }
+    .ring-card.light { background: #c2c2c2; }
+
+    .ring-card::after {
+      content: attr(data-num);
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      font-size: 8px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .ring-card.dark::after { color: rgba(255, 255, 255, 0.75); }
+    .ring-card.light::after { color: rgba(0, 0, 0, 0.45); }
+
+    .circle-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    .parallel-view {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: clamp(18px, 2.4vw, 28px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2;
+    }
+
+    .interactive-showcase.parallel-active .parallel-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e5e5;
+      flex-shrink: 0;
+    }
+
+    .stage-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .stage-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .parallel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      overflow-y: auto;
+      padding-right: 6px;
+      flex: 1;
+      max-height: 520px;
+      align-content: start;
+    }
+
+    .parallel-grid::-webkit-scrollbar { width: 4px; }
+    .parallel-grid::-webkit-scrollbar-thumb {
+      background: #cccccc;
+      border-radius: 999px;
+    }
+
+    .p-card {
+      display: flex;
+      flex-direction: column;
+      background: #fafafa;
+      border: 1px solid #eeeeee;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background 0.25s ease;
+      opacity: 0;
+      translate: 0 18px;
+    }
+
+    .p-card.show {
+      opacity: 1;
+      translate: 0 0;
+      transition: opacity 0.4s ease, translate 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s ease, box-shadow 0.25s ease;
+    }
+
+    .p-card:hover {
+      background: #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .p-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--gray-block);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .p-thumb.dark { background: #242424; }
+    .p-thumb.mid { background: #8c8c8c; }
+    .p-thumb.light { background: #c4c4c4; color: #444; }
+
+    .p-thumb::after {
+      content: "点击查看大图 ↗";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.36);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .p-card:hover .p-thumb::after { opacity: 1; }
+
+    .p-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .p-body-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .p-body h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .p-body p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ================= 第五屏：居中 5×4 放大版圆角矩形矩阵 ================= */
+    .matrix-showcase {
+      background: var(--bg-white);
+      padding: 100px 0 130px;
+    }
+
+    .matrix-center-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .matrix-caption {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      text-transform: uppercase;
+    }
+
+    .matrix-grid-5x4 {
+      --matrix-gap: clamp(12px, 1.6vw, 20px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: var(--matrix-gap);
+      width: calc(100% - ((100% - 4 * var(--matrix-gap)) / 5));
+      margin: 0 auto;
+    }
+
+    .matrix-cell {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      background: #dddddd;
+      cursor: pointer;
+      position: relative;
+      transition:
+        background 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.26s ease,
+        color 0.26s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(0, 0, 0, 0.18);
+      user-select: none;
+    }
+
+    .matrix-cell:hover {
+      background: #222222;
+      color: rgba(255, 255, 255, 0.82);
+      transform: translateY(-3px) scale(1.025);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ================= 大图灯箱弹窗 ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(10, 10, 10, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-dialog {
+      width: 100%;
+      max-width: 960px;
+      background: #141414;
+      color: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transform: scale(0.95) translateY(12px);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox.open .lightbox-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #7c7c7c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+      z-index: 2;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(0, 0, 0, 0.85);
+      transform: scale(1.06);
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+      z-index: 2;
+    }
+
+    .lightbox-nav:hover { background: rgba(0, 0, 0, 0.85); }
+    .lightbox-nav.prev { left: 16px; }
+    .lightbox-nav.next { right: 16px; }
+
+    .lightbox-meta {
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-meta h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .lightbox-meta p {
+      font-size: 13px;
+      color: #a3a3a3;
+    }
+
+    .lightbox-tag {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #d4d4d4;
+      white-space: nowrap;
+    }
+
+    /* ================= 黑色页脚 ================= */
+    footer {
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: 110px 0 90px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .footer-brand h3 {
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 28px;
+    }
+
+    .footer-email {
+      font-size: 12px;
+      color: #a3a3a3;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .footer-col h4 {
+      font-size: 12px;
+      color: #737373;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .footer-col a {
+      color: #d4d4d4;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-col a:hover { color: #ffffff; }
+
+    /* ================= 响应式适配 ================= */
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .hero-titles { flex-direction: column; gap: 20px; }
+      .hero-title-right { text-align: left; margin-top: 0; }
+      .hero-footer-text { grid-template-columns: 1fr; margin-top: 60px; }
+      .hero-desc-1, .hero-desc-2, .hero-desc-3 {
+        grid-column: 1 / -1;
+        text-align: left;
+      }
+      .text-grid { grid-template-columns: 1fr; }
+      .section-tag-box, .text-bars-wrap { grid-column: 1 / -1; }
+      .works-grid { grid-template-columns: repeat(2, 1fr); }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .right-stage { min-height: 540px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      header { gap: 12px; padding: 6px 8px 6px 14px; }
+      .nav-actions a:not(.btn-pill) { display: none; }
+      .works-grid { grid-template-columns: 1fr; }
+      .parallel-grid { grid-template-columns: 1fr; }
+      .matrix-grid-5x4 {
+        --matrix-gap: 6px;
+        width: 100%;
+      }
+      .matrix-cell {
+        border-radius: 6px;
+        font-size: 9px;
+      }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部居中磨砂玻璃导航栏 -->
+  <header>
+    <a href="#" class="logo">
+      <span class="logo-mark">M</span>
+      <span>MOTION</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#works">作品库</a></li>
+      <li><a href="#showcase">交互形态</a></li>
+      <li><a href="#matrix">矩阵展示</a></li>
+      <li><a href="#process">工作流程</a></li>
+      <li><a href="#contact">联系我</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#contact">登录</a>
+      <a href="#contact" class="btn-pill">开启合作 →</a>
+    </div>
+  </header>
+
+  <!-- 第一屏：Hero 缩放互动区 -->
+  <section class="hero" id="hero">
+    <div class="hero-canvas" id="heroCanvas"></div>
+    <div class="hero-expanded-bg" id="heroExpandedBg"></div>
+
+    <div class="container hero-titles">
+      <h1 class="hero-title-left">
+        已设计完成<br />静态视觉
+      </h1>
+      <h1 class="hero-title-right">
+        <span>现在，让它</span>
+        <span>（动起来）</span>
+      </h1>
+    </div>
+
+    <div class="container hero-footer-text">
+      <p class="hero-desc-1">
+        将静态平面转化为动态视觉。<br />
+        无需复杂软件，重塑空间与节奏。
+      </p>
+      <p class="hero-desc-2">
+        拖入你的作品，选择一个起点。<br />
+        自由探索动态的边界。
+      </p>
+      <p class="hero-desc-3">
+        无需注册账户 · 即刻预览
+      </p>
+    </div>
+  </section>
+
+  <!-- 模块一：左灰块 + 右横线文案与双按钮 -->
+  <section class="text-section" id="process">
+    <div class="container text-grid">
+      <div class="section-tag-box">设计理念</div>
+      <div class="text-bars-wrap">
+        <div class="bar-lines">
+          <div class="bar-line"></div>
+          <div class="bar-line w-95"></div>
+          <div class="bar-line"></div>
+          <div class="bar-line"></div>
+          <div class="bar-line w-90"></div>
+          <div class="bar-line w-95"></div>
+          <div class="bar-line"></div>
+        </div>
+        <div class="action-squares">
+          <a href="#works" class="action-square">
+            作品集
+            <span>01</span>
+          </a>
+          <a href="#contact" class="action-square">
+            联系我
+            <span>02</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三屏：3x3 圆角作品网格 -->
+  <section class="works-grid-section" id="works">
+    <div class="container">
+      <div class="works-grid" id="worksGrid">
+        <div class="work-card" data-grid-index="0">
+          <div class="work-card-meta">
+            <span>01 / 品牌动态识别</span>
+            <span class="work-card-num">2026</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="1">
+          <div class="work-card-meta">
+            <span>02 / 交互装置视觉</span>
+            <span class="work-card-num">2026</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="2">
+          <div class="work-card-meta">
+            <span>03 / 三维空间探索</span>
+            <span class="work-card-num">2025</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="3">
+          <div class="work-card-meta">
+            <span>04 / 实验字体编排</span>
+            <span class="work-card-num">2025</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="4">
+          <div class="work-card-meta">
+            <span>05 / 概念产品短片</span>
+            <span class="work-card-num">2025</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="5">
+          <div class="work-card-meta">
+            <span>06 / 建筑光影序列</span>
+            <span class="work-card-num">2025</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="6">
+          <div class="work-card-meta">
+            <span>07 / 数字艺术展览</span>
+            <span class="work-card-num">2024</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="7">
+          <div class="work-card-meta">
+            <span>08 / 材质与声效实验</span>
+            <span class="work-card-num">2024</span>
+          </div>
+        </div>
+        <div class="work-card" data-grid-index="8">
+          <div class="work-card-meta">
+            <span>09 / 极简网格系统</span>
+            <span class="work-card-num">2024</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四屏：默认圆形形态 + 指针滑到文字后正常角度并排展示 -->
+  <section class="interactive-showcase" id="showcase">
+    <div class="container showcase-grid">
+      <div class="mode-left">
+        <div class="mode-subtitle">将指针移至选项文字 · 切换正常角度并排展示</div>
+        <ul class="mode-list" id="modeList">
+          <li class="mode-item" data-mode="轮播"><span class="arrow">→</span>轮播</li>
+          <li class="mode-item" data-mode="环形"><span class="arrow">→</span>环形</li>
+          <li class="mode-item" data-mode="网格"><span class="arrow">→</span>网格</li>
+          <li class="mode-item" data-mode="滚动"><span class="arrow">→</span>滚动</li>
+          <li class="mode-item" data-mode="视差"><span class="arrow">→</span>视差</li>
+          <li class="mode-item" data-mode="显现"><span class="arrow">→</span>显现</li>
+          <li class="mode-item" data-mode="轨迹"><span class="arrow">→</span>轨迹</li>
+        </ul>
+      </div>
+
+      <div class="right-stage">
+        <div class="circle-view">
+          <div class="ring-rotor" id="ringRotor"></div>
+          <div class="circle-hint">滑至左侧文字 → 以正常角度并排展示并支持点开大图</div>
+        </div>
+
+        <div class="parallel-view" id="parallelView">
+          <div class="stage-header">
+            <div class="stage-title" id="stageTitle">环形 · 正常角度并排展示</div>
+            <div class="stage-desc">点击任意卡片可查看大图</div>
+          </div>
+          <div class="parallel-grid" id="parallelGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第五屏：圆形轮播屏下方 · 5×4 放大版圆角矩形矩阵（指针放置变深灰） -->
+  <section class="matrix-showcase" id="matrix">
+    <div class="container matrix-center-wrap">
+      <div class="matrix-caption">5 × 4 矩阵精选 · 指针放置即变深灰</div>
+      <div class="matrix-grid-5x4" id="matrixGrid" aria-label="5乘4圆角矩形矩阵"></div>
+    </div>
+  </section>
+
+  <!-- 模块四：底部双栏文本占位 -->
+  <section class="text-section" id="pricing">
+    <div class="container text-grid">
+      <div class="section-tag-box">合作流程</div>
+      <div class="text-bars-wrap">
+        <div class="bar-lines">
+          <div class="bar-line"></div>
+          <div class="bar-line w-95"></div>
+          <div class="bar-line"></div>
+          <div class="bar-line"></div>
+          <div class="bar-line w-90"></div>
+          <div class="bar-line"></div>
+          <div class="bar-line w-80"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 黑色页脚 -->
+  <footer id="contact">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <h3>视觉动态，<br />先于你准备就绪</h3>
+        <a href="mailto:hello@motion.design" class="footer-email">hello@motion.design</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>作品与能力</h4>
+        <ul>
+          <li><a href="#works">精选作品</a></li>
+          <li><a href="#process">运作方式</a></li>
+          <li><a href="#showcase">交互形态</a></li>
+          <li><a href="#matrix">矩阵展示</a></li>
+          <li><a href="#contact">联系合作</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>社交媒体</h4>
+        <ul>
+          <li><a href="#">小红书 / RED</a></li>
+          <li><a href="#">站酷 / ZCOOL</a></li>
+          <li><a href="#">Behance</a></li>
+          <li><a href="#">Instagram</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>条款与声明</h4>
+        <ul>
+          <li><a href="#">使用条款</a></li>
+          <li><a href="#">隐私政策</a></li>
+          <li><a href="#">Cookie 设置</a></li>
+          <li><a href="#">版权说明</a></li>
+          <li><a href="#">授权许可</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 大图灯箱弹窗 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-dialog">
+      <div class="lightbox-stage" id="lightboxStage">
+        <button class="lightbox-close" id="lightboxClose" aria-label="关闭">✕</button>
+        <button class="lightbox-nav prev" id="lightboxPrev" aria-label="上一张">‹</button>
+        <span id="lightboxBigLabel">大图预览占位</span>
+        <button class="lightbox-nav next" id="lightboxNext" aria-label="下一张">›</button>
+      </div>
+      <div class="lightbox-meta">
+        <div>
+          <h3 id="lightboxTitle">作品标题</h3>
+          <p id="lightboxDesc">作品详细描述</p>
+        </div>
+        <span class="lightbox-tag" id="lightboxTag">形态</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. 第一屏 Hero 散落灰色矩形 & 鼠标缩放互动 & 停留1.25秒自动放大
+       ========================================================= */
+    const heroSection = document.getElementById('hero');
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroExpandedBg = document.getElementById('heroExpandedBg');
+
+    const toneGradients = {
+      dark: 'linear-gradient(135deg, #1c1c1c 0%, #333333 100%)',
+      gray: 'linear-gradient(135deg, #8d8d8d 0%, #ababab 100%)',
+      light: 'linear-gradient(135deg, #c9c9c9 0%, #e2e2e2 100%)'
+    };
+
+    const cardConfigs = [
+      { x: 8,  y: 18, w: 125, h: 95,  rot: -18, tone: 'dark'  },
+      { x: 26, y: 12, w: 70,  h: 85,  rot: 22,  tone: 'gray'  },
+      { x: 48, y: 18, w: 80,  h: 60,  rot: 12,  tone: 'light', blur: true },
+      { x: 56, y: 26, w: 90,  h: 70,  rot: -24, tone: 'gray'  },
+      { x: 78, y: 20, w: 110, h: 75,  rot: 16,  tone: 'gray'  },
+      { x: 31, y: 38, w: 95,  h: 85,  rot: 8,   tone: 'light' },
+      { x: 68, y: 40, w: 65,  h: 85,  rot: -12, tone: 'dark'  },
+      { x: 16, y: 56, w: 75,  h: 70,  rot: -22, tone: 'light' },
+      { x: 40, y: 54, w: 70,  h: 50,  rot: 18,  tone: 'dark', blur: true },
+      { x: 58, y: 58, w: 95,  h: 85,  rot: 36,  tone: 'dark'  },
+      { x: 75, y: 62, w: 85,  h: 85,  rot: -28, tone: 'light' },
+      { x: 6,  y: 82, w: 55,  h: 45,  rot: 8,   tone: 'dark', blur: true },
+      { x: 34, y: 72, w: 75,  h: 50,  rot: -14, tone: 'gray'  },
+      { x: 54, y: 82, w: 65,  h: 48,  rot: 24,  tone: 'light', blur: true }
+    ];
+
+    const heroCards = [];
+    let isHeroExpanded = false;
+    let expandedFromCard = null;
+    let collapseTimer = null;
+
+    cardConfigs.forEach((cfg, idx) => {
+      const el = document.createElement('div');
+      el.className = `floating-card ${cfg.tone} ${cfg.blur ? 'blur' : ''}`;
+      el.dataset.label = `0${idx + 1}`;
+      el.style.width = `${cfg.w}px`;
+      el.style.height = `${cfg.h}px`;
+      el.style.left = `${cfg.x}%`;
+      el.style.top = `${cfg.y}%`;
+      el.style.background = toneGradients[cfg.tone] || toneGradients.gray;
+      heroCanvas.appendChild(el);
+
+      const cardObj = {
+        el,
+        rot: cfg.rot,
+        tone: cfg.tone,
+        bg: toneGradients[cfg.tone] || toneGradients.gray,
+        depth: 0.4 + (idx % 4) * 0.28,
+        currentScale: 1,
+        targetScale: 1,
+        currentX: 0,
+        currentY: 0,
+        targetX: 0,
+        targetY: 0,
+        hoverTimer: null
+      };
+
+      heroCards.push(cardObj);
+
+      // 指针进入矩形：停留 1.25 秒触发放大
+      el.addEventListener('mouseenter', () => {
+        if (isHeroExpanded || isHeroCollapsing()) return;
+        if (cardObj.hoverTimer) clearTimeout(cardObj.hoverTimer);
+
+        cardObj.hoverTimer = setTimeout(() => {
+          cardObj.hoverTimer = null;
+          expandHeroFromCard(cardObj);
+        }, 1250);
+      });
+
+      // 指针离开矩形：清除计时
+      el.addEventListener('mouseleave', () => {
+        if (cardObj.hoverTimer) {
+          clearTimeout(cardObj.hoverTimer);
+          cardObj.hoverTimer = null;
+        }
+      });
+    });
+
+    function clearAllHoverTimers() {
+      heroCards.forEach((card) => {
+        if (card.hoverTimer) {
+          clearTimeout(card.hoverTimer);
+          card.hoverTimer = null;
+        }
+      });
+    }
+
+    function expandHeroFromCard(cardObj) {
+      if (isHeroExpanded) return;
+      isHeroExpanded = true;
+      expandedFromCard = cardObj;
+
+      clearAllHoverTimers();
+      heroSection.classList.add('is-expanded');
+
+      if (cardObj.tone === 'dark') {
+        heroSection.classList.add('is-expanded-dark');
+      } else {
+        heroSection.classList.remove('is-expanded-dark');
+      }
+
+      const heroRect = heroSection.getBoundingClientRect();
+      const cardRect = cardObj.el.getBoundingClientRect();
+
+      const startLeft = cardRect.left - heroRect.left;
+      const startTop = cardRect.top - heroRect.top;
+      const startWidth = cardRect.width;
+      const startHeight = cardRect.height;
+
+      heroExpandedBg.style.transition = 'none';
+      heroExpandedBg.style.visibility = 'visible';
+      heroExpandedBg.style.opacity = '1';
+      heroExpandedBg.style.left = `${startLeft}px`;
+      heroExpandedBg.style.top = `${startTop}px`;
+      heroExpandedBg.style.width = `${startWidth}px`;
+      heroExpandedBg.style.height = `${startHeight}px`;
+      heroExpandedBg.style.borderRadius = '4px';
+      heroExpandedBg.style.transform = `rotate(${cardObj.rot}deg)`;
+      heroExpandedBg.style.background = cardObj.bg;
+
+      void heroExpandedBg.offsetWidth;
+
+      // 放大过渡保持 2.2s 缓慢铺满
+      heroExpandedBg.style.transition =
+        'left 2.2s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'top 2.2s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'width 2.2s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'height 2.2s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'border-radius 2.2s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'transform 2.2s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'opacity 0.55s ease';
+
+      heroExpandedBg.style.left = '0px';
+      heroExpandedBg.style.top = '0px';
+      heroExpandedBg.style.width = `${heroRect.width}px`;
+      heroExpandedBg.style.height = `${heroRect.height}px`;
+      heroExpandedBg.style.borderRadius = '0px';
+      heroExpandedBg.style.transform = 'rotate(0deg)';
+    }
+
+    function isHeroCollapsing() {
+      return Boolean(collapseTimer);
+    }
+
+    function collapseHeroExpanded() {
+      if (!isHeroExpanded || !expandedFromCard) return;
+
+      isHeroExpanded = false;
+      heroSection.classList.remove('is-expanded-dark');
+
+      const heroRect = heroSection.getBoundingClientRect();
+      const cardRect = expandedFromCard.el.getBoundingClientRect();
+
+      const endLeft = cardRect.left - heroRect.left;
+      const endTop = cardRect.top - heroRect.top;
+      const endWidth = cardRect.width;
+      const endHeight = cardRect.height;
+
+      heroExpandedBg.style.transition =
+        'left 0.95s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'top 0.95s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'width 0.95s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'height 0.95s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'border-radius 0.95s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'opacity 0.75s ease';
+
+      heroExpandedBg.style.left = `${endLeft}px`;
+      heroExpandedBg.style.top = `${endTop}px`;
+      heroExpandedBg.style.width = `${endWidth}px`;
+      heroExpandedBg.style.height = `${endHeight}px`;
+      heroExpandedBg.style.borderRadius = '4px';
+      heroExpandedBg.style.transform = `rotate(${expandedFromCard.rot}deg)`;
+      heroExpandedBg.style.opacity = '0';
+
+      if (collapseTimer) clearTimeout(collapseTimer);
+      collapseTimer = setTimeout(() => {
+        collapseTimer = null;
+        if (!isHeroExpanded) {
+          heroExpandedBg.style.visibility = 'hidden';
+          heroExpandedBg.style.transition = 'none';
+          heroExpandedBg.style.opacity = '0';
+          heroSection.classList.remove('is-expanded');
+          expandedFromCard = null;
+        }
+      }, 1000);
+    }
+
+    heroSection.addEventListener('mouseleave', () => {
+      if (isHeroExpanded) collapseHeroExpanded();
+    });
+
+    heroSection.addEventListener('click', () => {
+      if (isHeroExpanded) collapseHeroExpanded();
+    });
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+
+    heroSection.addEventListener('mousemove', (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+
+    heroSection.addEventListener('mouseleave', () => {
+      mouseX = window.innerWidth / 2;
+      mouseY = window.innerHeight / 2;
+    });
+
+    function animateHeroCards() {
+      const rect = heroSection.getBoundingClientRect();
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      heroCards.forEach((card) => {
+        const cardRect = card.el.getBoundingClientRect();
+        const cardCenterX = cardRect.left - rect.left + cardRect.width / 2;
+        const cardCenterY = cardRect.top - rect.top + cardRect.height / 2;
+
+        const dist = Math.hypot(mouseX - cardCenterX, mouseY - cardCenterY);
+        const maxDist = 420;
+        const proximity = Math.max(0, 1 - dist / maxDist);
+
+        card.targetScale = 1 + proximity * 0.42;
+        card.targetX = ((mouseX - centerX) / centerX) * 26 * card.depth;
+        card.targetY = ((mouseY - centerY) / centerY) * 26 * card.depth;
+
+        card.currentScale += (card.targetScale - card.currentScale) * 0.1;
+        card.currentX += (card.targetX - card.currentX) * 0.1;
+        card.currentY += (card.targetY - card.currentY) * 0.1;
+
+        card.el.style.transform = `translate3d(${card.currentX}px, ${card.currentY}px, 0) rotate(${card.rot}deg) scale(${card.currentScale})`;
+      });
+
+      requestAnimationFrame(animateHeroCards);
+    }
+
+    animateHeroCards();
+
+    /* =========================================================
+       2. 第三屏：3x3 作品网格 由下往上慢慢贴上来 + 点击看大图
+       ========================================================= */
+    const workCards = Array.from(document.querySelectorAll('#worksGrid .work-card'));
+
+    const workStates = workCards.map((el, index) => {
+      const col = index % 3;
+      const row = Math.floor(index / 3);
+      return { el, row, col, currentProgress: 0, targetProgress: 0 };
+    });
+
+    function updateWorkScrollTargets() {
+      const vh = window.innerHeight;
+      workStates.forEach((item) => {
+        const rect = item.el.getBoundingClientRect();
+        const startY = vh * 0.96 - item.col * 26 - item.row * 14;
+        const endY = vh * 0.56 - item.col * 20;
+        const raw = (startY - rect.top) / Math.max(1, startY - endY);
+        item.targetProgress = Math.min(1, Math.max(0, raw));
+      });
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function animateWorkCards() {
+      workStates.forEach((item) => {
+        item.currentProgress += (item.targetProgress - item.currentProgress) * 0.09;
+        const p = easeOutCubic(item.currentProgress);
+
+        const translateY = (1 - p) * 115;
+        const scaleVal = 0.92 + p * 0.08;
+        const opacity = Math.min(1, p * 1.15);
+
+        item.el.style.translate = `0 ${translateY.toFixed(2)}px`;
+        item.el.style.scale = `${scaleVal.toFixed(4)}`;
+        item.el.style.opacity = opacity.toFixed(3);
+        item.el.style.boxShadow = `0 ${(24 - p * 4).toFixed(1)}px ${(60 - p * 10).toFixed(1)}px rgba(0, 0, 0, ${(0.14 * p).toFixed(3)})`;
+      });
+
+      requestAnimationFrame(animateWorkCards);
+    }
+
+    window.addEventListener('scroll', updateWorkScrollTargets, { passive: true });
+    window.addEventListener('resize', updateWorkScrollTargets);
+    updateWorkScrollTargets();
+    animateWorkCards();
+
+    const gridWorksData = [
+      { id: 'w1', title: '01 / 品牌动态识别', desc: '建立黑白灰品牌视觉资产与动态延展规范。', tone: 'mid', tag: '2026' },
+      { id: 'w2', title: '02 / 交互装置视觉', desc: '结合传感与屏幕映射的空间互动视觉体验。', tone: 'dark', tag: '2026' },
+      { id: 'w3', title: '03 / 三维空间探索', desc: '通过材质、光影与摄像机运动探索空间深度。', tone: 'light', tag: '2025' },
+      { id: 'w4', title: '04 / 实验字体编排', desc: '强调字距、节奏与网格约束下的动态文字排版。', tone: 'dark', tag: '2025' },
+      { id: 'w5', title: '05 / 概念产品短片', desc: '高对比度极简镜头语言，突出产品结构与质感。', tone: 'mid', tag: '2025' },
+      { id: 'w6', title: '06 / 建筑光影序列', desc: '以几何切片与明暗渐变表现建筑体块秩序。', tone: 'light', tag: '2025' },
+      { id: 'w7', title: '07 / 数字艺术展览', desc: '适合展厅大屏与沉浸式空间的动态视觉系统。', tone: 'dark', tag: '2024' },
+      { id: 'w8', title: '08 / 材质与声效实验', desc: '视觉节奏与声音频率同步驱动的材质演练。', tone: 'mid', tag: '2024' },
+      { id: 'w9', title: '09 / 极简网格系统', desc: '严谨栅格比例与留白控制，呈现高级灰质感。', tone: 'light', tag: '2024' }
+    ];
+
+    workCards.forEach((card, idx) => {
+      card.addEventListener('click', () => openLightbox(gridWorksData, idx));
+    });
+
+    /* =========================================================
+       3. 第四屏：圆形环形形态 + 指针滑到文字后正常角度并排展示
+       ========================================================= */
+    const showcaseSection = document.getElementById('showcase');
+    const ringRotor = document.getElementById('ringRotor');
+    const modeItems = document.querySelectorAll('.mode-item');
+    const parallelGrid = document.getElementById('parallelGrid');
+    const stageTitle = document.getElementById('stageTitle');
+
+    const totalRingCards = 22;
+    const radius = 42;
+
+    for (let i = 0; i < totalRingCards; i++) {
+      const angle = (i / totalRingCards) * Math.PI * 2;
+      const x = 50 + Math.cos(angle) * radius;
+      const y = 50 + Math.sin(angle) * radius;
+      const deg = (angle * 180) / Math.PI + 90;
+
+      const card = document.createElement('div');
+      const toneClass = i % 3 === 0 ? 'dark' : (i % 3 === 1 ? 'light' : '');
+      card.className = `ring-card ${toneClass}`;
+      card.dataset.num = `0${(i % 9) + 1}`;
+      card.style.left = `${x}%`;
+      card.style.top = `${y}%`;
+      card.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+      ringRotor.appendChild(card);
+    }
+
+    let ringBaseRotation = 0;
+    let ringCurrentRotation = 0;
+
+    function animateRing() {
+      ringBaseRotation += 0.06;
+      ringCurrentRotation += (ringBaseRotation - ringCurrentRotation) * 0.05;
+      ringRotor.style.transform = `rotate(${ringCurrentRotation.toFixed(2)}deg)`;
+      requestAnimationFrame(animateRing);
+    }
+
+    animateRing();
+
+    const modeData = {
+      '轮播': [
+        { id: 'c1', title: '横向轮播序列 01', desc: '多帧画面自然过渡，适合品牌主视觉叙事。', tone: 'dark', tag: '轮播' },
+        { id: 'c2', title: '无限循环卡片 02', desc: '无缝循环切换，保持节奏均匀稳定。', tone: 'mid', tag: '轮播' },
+        { id: 'c3', title: '画廊焦点切换 03', desc: '强调中心焦点与周围层次的明暗对比。', tone: 'light', tag: '轮播' },
+        { id: 'c4', title: '多图层叠轮播 04', desc: '前后景错位滑动，丰富空间纵深感。', tone: 'dark', tag: '轮播' },
+        { id: 'c5', title: '极简分页轮播 05', desc: '克制转场与留白，突出主体视觉。', tone: 'mid', tag: '轮播' },
+        { id: 'c6', title: '动态卡片轮播 06', desc: '正立并排展示，点击可查看大图。', tone: 'light', tag: '轮播' }
+      ],
+      '环形': [
+        { id: 'r1', title: '三维环形阵列 01', desc: '围绕中心轴旋转排列，突出立体空间结构。', tone: 'dark', tag: '环形' },
+        { id: 'r2', title: '同心圆轨道 02', desc: '多层圆环反向运转，营造精密机械美感。', tone: 'mid', tag: '环形' },
+        { id: 'r3', title: '球面环视卡片 03', desc: '模拟球面透视缩放，强化前后景深层次。', tone: 'light', tag: '环形' },
+        { id: 'r4', title: '极坐标展开 04', desc: '由圆心向外辐射展开，适合多项目汇总。', tone: 'dark', tag: '环形' },
+        { id: 'r5', title: '正角度环形归档 05', desc: '悬停文字后以正常角度并排呈现细节。', tone: 'mid', tag: '环形' },
+        { id: 'r6', title: '径向对称构图 06', desc: '严谨黑白灰比例与环形节奏。', tone: 'light', tag: '环形' }
+      ],
+      '网格': [
+        { id: 'g1', title: '模块化网格 01', desc: '严格遵循栅格系统，适合大容量作品集陈列。', tone: 'mid', tag: '网格' },
+        { id: 'g2', title: '错位瀑布网格 02', desc: '打破等高限制，形成富有呼吸感的韵律。', tone: 'dark', tag: '网格' },
+        { id: 'g3', title: '矩阵焦点放大 03', desc: '悬停或选中时平滑放大对应单元。', tone: 'light', tag: '网格' },
+        { id: 'g4', title: '极简留白网格 04', desc: '强化黑白灰比例与版式秩序感。', tone: 'mid', tag: '网格' },
+        { id: 'g5', title: '响应式栅格 05', desc: '自适应不同屏幕尺寸保持视觉平衡。', tone: 'dark', tag: '网格' },
+        { id: 'g6', title: '双列并排网格 06', desc: '正常角度并排展示，阅读效率与高级感兼备。', tone: 'light', tag: '网格' }
+      ],
+      '滚动': [
+        { id: 's1', title: '视口滚入显现 01', desc: '随滚动进度由下往上平滑贴合到位。', tone: 'dark', tag: '滚动' },
+        { id: 's2', title: '阻尼平滑滚动 02', desc: '加入缓动惯性，提升浏览高级感。', tone: 'mid', tag: '滚动' },
+        { id: 's3', title: '横向滚动视窗 03', desc: '竖向滚动驱动横向内容位移。', tone: 'light', tag: '滚动' },
+        { id: 's4', title: '分屏滚动定格 04', desc: '一侧吸顶固定，一侧内容逐屏推进。', tone: 'dark', tag: '滚动' },
+        { id: 's5', title: '贴底吸附滚动 05', desc: '卡片由下往上缓慢贴合。', tone: 'mid', tag: '滚动' },
+        { id: 's6', title: '多列并排滚动 06', desc: '正常角度并排卡片流，可上下滚动。', tone: 'light', tag: '滚动' }
+      ],
+      '视差': [
+        { id: 'p1', title: '多层景深视差 01', desc: '前后景不同速率移动，增强空间沉浸感。', tone: 'mid', tag: '视差' },
+        { id: 'p2', title: '鼠标跟随视差 02', desc: '根据光标位置产生微妙的物理偏移。', tone: 'dark', tag: '视差' },
+        { id: 'p3', title: '文字与图层分离 03', desc: '标题保持稳定，背景卡片缓慢漂移。', tone: 'light', tag: '视差' },
+        { id: 'p4', title: '透视缩放视差 04', desc: '结合模糊与缩放构建电影级镜头感。', tone: 'mid', tag: '视差' },
+        { id: 'p5', title: '正立视差切面 05', desc: '进入并排视图后保持清晰阅读层级。', tone: 'dark', tag: '视差' },
+        { id: 'p6', title: '灰度纵深视差 06', desc: '黑白灰不同明度层次拉伸空间。', tone: 'light', tag: '视差' }
+      ],
+      '显现': [
+        { id: 'a1', title: '遮罩擦除显现 01', desc: '通过几何遮罩自然揭示主体画面。', tone: 'dark', tag: '显现' },
+        { id: 'a2', title: '逐行文字浮现 02', desc: '配合字距与透明度渐变，强化阅读节奏。', tone: 'mid', tag: '显现' },
+        { id: 'a3', title: '灰度渐入显现 03', desc: '从模糊与浅灰过渡到清晰高对比状态。', tone: 'light', tag: '显现' },
+        { id: 'a4', title: '分块拼接显现 04', desc: '将网格切片逐步归位，适合数字艺术展示。', tone: 'dark', tag: '显现' },
+        { id: 'a5', title: '并排错峰显现 05', desc: '卡片正立并排依次浮现。', tone: 'mid', tag: '显现' },
+        { id: 'a6', title: '焦点高亮显现 06', desc: '突出当前项目主体轮廓。', tone: 'light', tag: '显现' }
+      ],
+      '轨迹': [
+        { id: 't1', title: '贝塞尔运动轨迹 01', desc: '控制关键帧曲线，赋予物体自然加速度。', tone: 'mid', tag: '轨迹' },
+        { id: 't2', title: '残影拖尾轨迹 02', desc: '通过多帧叠加表现运动方向与速度感。', tone: 'dark', tag: '轨迹' },
+        { id: 't3', title: '路径吸附轨迹 03', desc: '沿着预设曲线排列与流转，秩序感极强。', tone: 'light', tag: '轨迹' },
+        { id: 't4', title: '空间环绕轨迹 04', desc: '在三维空间中形成螺旋与环绕动势。', tone: 'mid', tag: '轨迹' },
+        { id: 't5', title: '正角度轨迹卡片 05', desc: '切换并排视图后轨迹清晰有序。', tone: 'dark', tag: '轨迹' },
+        { id: 't6', title: '极简路径编排 06', desc: '强调动势与静态视觉的对比。', tone: 'light', tag: '轨迹' }
+      ]
+    };
+
+    let activeParallelItems = modeData['环形'];
+
+    function setActiveModeItem(activeEl) {
+      modeItems.forEach((el) => el.classList.remove('active'));
+      if (activeEl) activeEl.classList.add('active');
+    }
+
+    function renderParallelMode(modeName, triggerEl) {
+      activeParallelItems = modeData[modeName] || [];
+      stageTitle.textContent = `${modeName} · 正常角度并排展示`;
+      parallelGrid.innerHTML = '';
+
+      activeParallelItems.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-card';
+        card.innerHTML = `
+          <div class="p-thumb ${item.tone}">${item.id.toUpperCase()}</div>
+          <div class="p-body">
+            <div class="p-body-top">
+              <span>0${idx + 1} / ${modeName}</span>
+              <span>放大 ↗</span>
+            </div>
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openLightbox(activeParallelItems, idx));
+        parallelGrid.appendChild(card);
+
+        requestAnimationFrame(() => {
+          setTimeout(() => card.classList.add('show'), idx * 45);
+        });
+      });
+
+      showcaseSection.classList.add('parallel-active');
+      setActiveModeItem(triggerEl);
+    }
+
+    function resetToCircleMode() {
+      showcaseSection.classList.remove('parallel-active');
+      setActiveModeItem(null);
+    }
+
+    modeItems.forEach((item) => {
+      const mode = item.dataset.mode;
+
+      item.addEventListener('mouseenter', () => {
+        renderParallelMode(mode, item);
+      });
+
+      item.addEventListener('click', () => {
+        renderParallelMode(mode, item);
+      });
+    });
+
+    showcaseSection.addEventListener('mouseleave', () => {
+      resetToCircleMode();
+    });
+
+    /* =========================================================
+       4. 第五屏：5×4 放大版圆角矩形矩阵（初始浅灰，指针悬停即变深灰）
+       ========================================================= */
+    const matrixGrid = document.getElementById('matrixGrid');
+
+    for (let i = 0; i < 20; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'matrix-cell';
+      cell.dataset.index = i;
+      cell.textContent = `${String(i + 1).padStart(2, '0')}`;
+      matrixGrid.appendChild(cell);
+    }
+
+    /* =========================================================
+       5. 通用大图灯箱 Lightbox 逻辑
+       ========================================================= */
+    const lightbox = document.getElementById('lightbox');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxBigLabel = document.getElementById('lightboxBigLabel');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDesc = document.getElementById('lightboxDesc');
+    const lightboxTag = document.getElementById('lightboxTag');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+
+    const toneMap = {
+      dark: '#242424',
+      mid: '#8c8c8c',
+      light: '#c4c4c4'
+    };
+
+    let lightboxList = [];
+    let lightboxIndex = 0;
+
+    function updateLightboxContent() {
+      const item = lightboxList[lightboxIndex];
+      if (!item) return;
+
+      lightboxStage.style.background = toneMap[item.tone] || '#9e9e9e';
+      lightboxStage.style.color = item.tone === 'light' ? '#333' : '#fff';
+      lightboxBigLabel.textContent = `${item.title} · 大图预览占位 (${lightboxIndex + 1}/${lightboxList.length})`;
+      lightboxTitle.textContent = item.title;
+      lightboxDesc.textContent = item.desc;
+      lightboxTag.textContent = item.tag;
+    }
+
+    function openLightbox(list, index) {
+      lightboxList = list;
+      lightboxIndex = index;
+      updateLightboxContent();
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    lightboxPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lightboxIndex = (lightboxIndex - 1 + lightboxList.length) % lightboxList.length;
+      updateLightboxContent();
+    });
+
+    lightboxNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lightboxIndex = (lightboxIndex + 1) % lightboxList.length;
+      updateLightboxContent();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') lightboxPrev.click();
+      if (e.key === 'ArrowRight') lightboxNext.click();
+    });
+  </script>
+</body>
+</html>
